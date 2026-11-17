@@ -47,7 +47,7 @@ function Signup({ onSignup }) {
           </div>
           <div>
             <label className="mb-1.5 block text-sm font-medium text-zinc-800" htmlFor="signup-location">Location</label>
-            <input className="block w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 text-base text-zinc-900 placeholder:text-zinc-500 transition duration-200 ease-out-expo hover:border-zinc-400 focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15" id="signup-location" type="text" placeholder="e.g. New York" name="location" autoComplete="address-line1" required />
+            <input className="block w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 text-base text-zinc-900 placeholder:text-zinc-500 transition duration-200 ease-out-expo hover:border-zinc-400 focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15" id="signup-location" type="text" placeholder="e.g. Tripoli" name="location" autoComplete="address-line1" required />
           </div>
           <div>
             <label className="mb-1.5 block text-sm font-medium text-zinc-800" htmlFor="signup-password">Password</label>
