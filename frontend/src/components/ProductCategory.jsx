@@ -49,7 +49,7 @@ function ProductCategory({ title, description, products, onAddToCart }) {
   const [query, setQuery] = useState("");
   const normalizedQuery = query.trim().toLocaleLowerCase();
   const filteredProducts = products.filter((product) =>
-    [product.name, product.label, product.description, title]
+    [product.name, product.category, product.label, product.description, title]
       .join(" ")
       .toLocaleLowerCase()
       .includes(normalizedQuery),
@@ -73,7 +73,7 @@ function ProductCategory({ title, description, products, onAddToCart }) {
             <ProductCard
               key={product.name}
               product={product}
-              category={title}
+              category={product.category || title}
               onAddToCart={onAddToCart}
             />
           ))}
