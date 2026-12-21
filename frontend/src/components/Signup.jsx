@@ -1,7 +1,8 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 function Signup({ onSignup }) {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleSignup = (event) => {
     event.preventDefault();
@@ -20,7 +21,7 @@ function Signup({ onSignup }) {
       email: form.email.value.trim(),
       location: form.location.value.trim(),
     });
-    navigate("/home");
+    navigate(location.state?.from || "/home", { replace: true });
   };
 
   return (
@@ -59,7 +60,7 @@ function Signup({ onSignup }) {
           </div>
           <button className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition duration-200 ease-out-expo active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 bg-zinc-950 text-white hover:bg-zinc-800 w-full" type="submit">Create account <span className="inline-block transition-transform duration-200 ease-out-expo group-hover:translate-x-1" aria-hidden="true">→</span></button>
         </form>
-        <p className="mt-6 text-sm leading-6 text-zinc-600">Already have an account? <Link className="font-semibold text-brand-700 underline-offset-4 hover:underline" to="/login">Log in</Link></p>
+        <p className="mt-6 text-sm leading-6 text-zinc-600">Already have an account? <Link className="font-semibold text-brand-700 underline-offset-4 hover:underline" to="/login" state={location.state}>Log in</Link></p>
       </div>
     </section>
   );

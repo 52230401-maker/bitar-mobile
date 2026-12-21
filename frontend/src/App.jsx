@@ -19,7 +19,23 @@ import MyAccount from "./components/MyAccount";
 
 function App() {
   const [cartItems, setCartItems] = useState([]);
-  const [currentUser, setCurrentUser] = useState(null);
+  const [currentUser, setCurrentUser] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("bitar-current-user")) || null;
+    } catch {
+      return null;
+    }
+  });
+
+  const setLoggedInUser = (user) => {
+    setCurrentUser(user);
+    localStorage.setItem("bitar-current-user", JSON.stringify(user));
+  };
+
+  const logOut = () => {
+    setCurrentUser(null);
+    localStorage.removeItem("bitar-current-user");
+  };
 
   const addToCart = (product, quantity, category) => {
     const productId = product.id ?? `${category}-${product.name}`;
@@ -59,15 +75,15 @@ function App() {
   return (
     <BrowserRouter>
       <div className="min-h-dvh">
-        <Sidebar currentUser={currentUser} onLogout={() => setCurrentUser(null)} />
+        <Sidebar currentUser={currentUser} onLogout={logOut} />
         <div className="flex min-h-dvh min-w-0 flex-col lg:pl-72">
           <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
             <Routes>
-              <Route path="/" element={<Login onLogin={setCurrentUser} />} />
-              <Route path="/login" element={<Login onLogin={setCurrentUser} />} />
+              <Route path="/" element={<Login onLogin={setLoggedInUser} />} />
+              <Route path="/login" element={<Login onLogin={setLoggedInUser} />} />
               <Route path="/home" element={<Home />} />
               <Route path="/account" element={<MyAccount user={currentUser} />} />
-              <Route path="/signup" element={<Signup onSignup={setCurrentUser} />} />
+              <Route path="/signup" element={<Signup onSignup={setLoggedInUser} />} />
               <Route path="/products" element={<Products addToCart={addToCart} />} />
               <Route path="/products/smartphones" element={<Smartphones addToCart={addToCart} />} />
               <Route path="/products/smartwatches" element={<SmartWatches addToCart={addToCart} />} />
@@ -78,6 +94,7 @@ function App() {
                 element={
                   <MyCart
                     items={cartItems}
+                    isLoggedIn={Boolean(currentUser)}
                     onQuantityChange={updateCartQuantity}
                     onRemove={removeFromCart}
                   />

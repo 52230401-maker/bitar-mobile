@@ -1,9 +1,10 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import Counter from "./Counter";
 import formatCurrency, { getProductPrice } from "../utils/formatCurrency";
 
-function Cart({ items, onQuantityChange, onRemove }) {
+function Cart({ items, onQuantityChange, onRemove, isLoggedIn }) {
+  const navigate = useNavigate();
   const itemCount = items.reduce((total, item) => total + item.quantity, 0);
   const pricedItems = items.map((item) => ({
     ...item,
@@ -16,6 +17,12 @@ function Cart({ items, onQuantityChange, onRemove }) {
   );
 
   const handleOrderRequest = () => {
+    if (!isLoggedIn) {
+      toast.warning("Please log in before requesting an order.");
+      navigate("/login", { state: { from: "/cart" } });
+      return;
+    }
+
     toast.info(
       <div className="animate-fade-in text-sm font-medium leading-6 text-zinc-900">
         <strong>Your order is under request</strong>
