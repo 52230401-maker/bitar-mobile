@@ -1,11 +1,36 @@
 import { toast } from "react-toastify";
 
 function Contact() {
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    event.currentTarget.reset();
-    toast.success("Message submitted.");
-  };
+   const form = event.currentTarget;
+   const formData = new FormData(form);
+
+   const messageData = {
+    name : formData.get("name"),
+    email : formData.get("email"),
+    messages : formData.get("message"),
+   };
+   try{
+    const response = await fetch("http://localhost:5000/addMessages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(messageData)
+    });
+    if(response.ok){
+      toast.success("Message sent successfully!");
+      form.reset();
+    } else {
+      const errorData = await response.json();
+      toast.error(`Error: ${errorData.error}`);
+    };
+  } catch (error) {
+    console.error("Error submitting message:", error);
+    toast.error("An error occurred while submitting the message.");
+  }
+}
 
   return (
     <section className="grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-8">

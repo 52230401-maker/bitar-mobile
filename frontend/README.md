@@ -50,6 +50,20 @@ You need Node.js 20.19 or newer (22.12+ also works). That's what Vite 8 asks for
 ```bash
 git clone https://github.com/52230401-maker/bitar-mobile.git
 cd bitar-mobile
+```
+
+Start the backend in one terminal:
+
+```bash
+cd backend
+npm install
+npm run dev
+```
+
+Configure the MySQL connection in `backend/db.js` and make sure the database has a `messages` table. Then, in another terminal, start the frontend:
+
+```bash
+cd frontend
 npm install
 npm run dev
 ```
@@ -104,12 +118,12 @@ Tailwind is connected through `.postcssrc.json`, so there is nothing about it in
 
 ## What it doesn't do
 
-Since there is no backend:
+Current limitations:
 
 - Login accepts any email and password. It only remembers the name and email while the page is open.
 - Signup checks that the two passwords match, and that's all. No account is saved.
 - The cart and the logged-in user are lost when you refresh the page.
-- "Request order" and the contact form show a confirmation message but don't send anything.
+- The contact form stores submissions through the backend in MySQL; it does not email them. "Request order" only shows a confirmation message.
 - Prices and products are sample data.
 
 To turn it into a real shop it would need a server for accounts, products and orders, plus a way to pay.
