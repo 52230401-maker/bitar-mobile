@@ -5,16 +5,21 @@ import formatCurrency from "../utils/formatCurrency";
 
 function MyOrders({ userId }) {
   const [orders, setOrders] = useState(null);
+  const [message, setMessage] = useState("Loading orders...");
 
   useEffect(() => {
     api(`/orders?userId=${userId}`)
       .then(setOrders)
-      .catch((error) => toast.error(error.message));
+      .catch((error) => {
+        toast.error(error.message);
+        setMessage("Could not load your orders. Please refresh the page.");
+      });
   }, [userId]);
 
   return (
     <article className="mt-6 max-w-3xl animate-fade-up rounded-3xl border border-zinc-200 bg-white p-6 shadow-card sm:p-10">
       <h2 className="text-xl font-bold text-zinc-950 sm:text-2xl">My orders</h2>
+      {!orders && <p className="mt-3 text-zinc-600">{message}</p>}
       {orders?.length === 0 && <p className="mt-3 text-zinc-600">You have no orders yet.</p>}
       <ul className="mt-4 divide-y divide-zinc-200">
         {orders?.map((order) => (

@@ -47,6 +47,10 @@ function MyAccount({ user }) {
             <dd className="min-w-0 break-words font-medium text-zinc-950">{user.email || "Not provided"}</dd>
           </div>
           <div className="grid gap-2 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6 animate-fade-up [animation-delay:240ms]">
+            <dt className="text-sm text-zinc-600">Phone number</dt>
+            <dd className="min-w-0 break-words font-medium text-zinc-950">{user.phone || "Not provided"}</dd>
+          </div>
+          <div className="grid gap-2 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6 animate-fade-up [animation-delay:240ms]">
             <dt className="text-sm text-zinc-600">Location</dt>
             <dd className="min-w-0 break-words font-medium text-zinc-950">{user.location || "Not provided"}</dd>
           </div>

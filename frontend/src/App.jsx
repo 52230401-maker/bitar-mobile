@@ -19,11 +19,13 @@ import Airpods from "./components/Airpods";
 import MyAccount from "./components/MyAccount";
 
 function App() {
-  const [products, setProducts] = useState([]);
+  const [products, setProducts] = useState(null);
+  const [productsMessage, setProductsMessage] = useState("Loading products...");
   const [cartItems, setCartItems] = useState([]);
   const [currentUser, setCurrentUser] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem("bitar-current-user")) || null;
+      const user = JSON.parse(localStorage.getItem("bitar-current-user"));
+      return user?.id ? user : null;
     } catch {
       return null;
     }
@@ -32,7 +34,10 @@ function App() {
   useEffect(() => {
     api("/products")
       .then(setProducts)
-      .catch((error) => toast.error(error.message));
+      .catch((error) => {
+        toast.error(error.message);
+        setProductsMessage("Could not load products. Please refresh the page.");
+      });
   }, []);
 
   const setLoggedInUser = (user) => {
@@ -80,6 +85,13 @@ function App() {
     setCartItems((items) => items.filter((item) => item.id !== productId));
   };
 
+  const productPage = (Page) =>
+    products ? (
+      <Page products={products} addToCart={addToCart} />
+    ) : (
+      <p className="text-lg text-zinc-600" role="status">{productsMessage}</p>
+    );
+
   return (
     <BrowserRouter>
       <div className="min-h-dvh">
@@ -92,11 +104,11 @@ function App() {
               <Route path="/home" element={<Home />} />
               <Route path="/account" element={<MyAccount user={currentUser} />} />
               <Route path="/signup" element={<Signup onSignup={setLoggedInUser} />} />
-              <Route path="/products" element={<Products products={products} addToCart={addToCart} />} />
-              <Route path="/products/smartphones" element={<Smartphones products={products} addToCart={addToCart} />} />
-              <Route path="/products/smartwatches" element={<SmartWatches products={products} addToCart={addToCart} />} />
-              <Route path="/products/accessories" element={<Accessories products={products} addToCart={addToCart} />} />
-              <Route path="/products/airpods" element={<Airpods products={products} addToCart={addToCart} />} />
+              <Route path="/products" element={productPage(Products)} />
+              <Route path="/products/smartphones" element={productPage(Smartphones)} />
+              <Route path="/products/smartwatches" element={productPage(SmartWatches)} />
+              <Route path="/products/accessories" element={productPage(Accessories)} />
+              <Route path="/products/airpods" element={productPage(Airpods)} />
               <Route
                 path="/cart"
                 element={

@@ -47,21 +47,22 @@ Everything is plain JavaScript. There is no TypeScript.
 
 ## Running it on your machine
 
-You need MySQL, and Node.js 20.19 or newer (22.12+ also works). That's what Vite 8 asks for. Check yours with `node -v`.
+You need MySQL or MariaDB (XAMPP works), and Node.js 20.19 or newer (22.12+ also works). That's what Vite 8 asks for. Check yours with `node -v`.
 
 ```bash
 git clone https://github.com/52230401-maker/bitar-mobile.git
 cd bitar-mobile
 ```
 
-Create the database. This adds the tables and the sample products:
+Create the database. `schema.sql` creates the tables. `update.sql` adjusts some columns and adds the sample products:
 
 ```bash
 cd backend
 mysql -u root -p < schema.sql
+mysql -u root -p < update.sql
 ```
 
-You can also import `backend/schema.sql` with phpMyAdmin.
+You can also import the two files with phpMyAdmin, in that order. If you already have the `bitar_store` tables, import only `update.sql`. Run it once.
 
 Start the backend. It runs on port 5001:
 
@@ -80,7 +81,7 @@ npm install
 npm run dev
 ```
 
-Vite prints a local address when it starts, usually `http://localhost:5173`. Open it in the browser. The first page is the login screen. Create an account first, then log in with it.
+Vite prints a local address when it starts, usually `http://localhost:5173`. Open it in the browser. The first page is the login screen. Create an account and you are logged in straight away.
 
 The frontend commands:
 
@@ -108,11 +109,11 @@ The frontend calls these through `/api`, which Vite forwards to port 5001.
 
 ## Database
 
-- `users`: accounts, with hashed passwords
-- `products`: the catalogue
+- `user`: accounts, with hashed passwords
+- `products`: the catalogue. `quantity` is the stock and goes down with each order
 - `orders`: one row per order, linked to a user
-- `order_items`: the products in each order, with the quantity and the price at that time
-- `messages`: contact form messages
+- `orders_items`: the products in each order, with the quantity and the price at that time
+- `contact_messages`: contact form messages
 
 ## How the project is laid out
 
@@ -120,7 +121,8 @@ The frontend calls these through `/api`, which Vite forwards to port 5001.
 backend/
   index.js            the API routes
   db.js               MySQL connection
-  schema.sql          tables and sample products
+  schema.sql          tables
+  update.sql          column changes and sample products
 frontend/
   src/
     main.jsx          entry point
