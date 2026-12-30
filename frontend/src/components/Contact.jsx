@@ -12,7 +12,7 @@ function Contact() {
     messages : formData.get("message"),
    };
    try{
-    const response = await fetch("http://localhost:5000/addMessages", {
+    const response = await fetch("/api/addMessages", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"

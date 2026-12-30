@@ -1,10 +1,12 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import api from "../utils/api";
 
 function Signup({ onSignup }) {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const handleSignup = (event) => {
+  const handleSignup = async (event) => {
     event.preventDefault();
 
     const form = event.currentTarget;
@@ -16,12 +18,18 @@ function Signup({ onSignup }) {
       return;
     }
 
-    onSignup({
-      name: form.username.value.trim(),
-      email: form.email.value.trim(),
-      location: form.location.value.trim(),
-    });
-    navigate(location.state?.from || "/home", { replace: true });
+    try {
+      const user = await api("/signup", {
+        name: form.username.value.trim(),
+        email: form.email.value.trim(),
+        location: form.location.value.trim(),
+        password,
+      });
+      onSignup(user);
+      navigate(location.state?.from || "/home", { replace: true });
+    } catch (error) {
+      toast.error(error.message);
+    }
   };
 
   return (

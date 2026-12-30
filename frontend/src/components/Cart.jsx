@@ -1,10 +1,13 @@
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import Counter from "./Counter";
+import api from "../utils/api";
 import formatCurrency, { getProductPrice } from "../utils/formatCurrency";
 
-function Cart({ items, onQuantityChange, onRemove, isLoggedIn }) {
+function Cart({ items, onQuantityChange, onRemove, onOrderPlaced, user }) {
   const navigate = useNavigate();
+  const [isOrdering, setIsOrdering] = useState(false);
   const itemCount = items.reduce((total, item) => total + item.quantity, 0);
   const pricedItems = items.map((item) => ({
     ...item,
@@ -16,18 +19,26 @@ function Cart({ items, onQuantityChange, onRemove, isLoggedIn }) {
     0,
   );
 
-  const handleOrderRequest = () => {
-    if (!isLoggedIn) {
+  const handleOrderRequest = async () => {
+    if (!user?.id) {
       toast.warning("Please log in before requesting an order.");
       navigate("/login", { state: { from: "/cart" } });
       return;
     }
 
-    toast.info(
-      <div className="animate-fade-in text-sm font-medium leading-6 text-zinc-900">
-        <strong>Your order is under request</strong>
-      </div>,
-    );
+    setIsOrdering(true);
+    try {
+      const order = await api("/orders", {
+        userId: user.id,
+        items: items.map((item) => ({ productId: item.id, quantity: item.quantity })),
+      });
+      toast.success(`Order #${order.id} was sent`);
+      onOrderPlaced();
+      navigate("/account");
+    } catch (error) {
+      toast.error(error.message);
+      setIsOrdering(false);
+    }
   };
 
   return (
@@ -94,7 +105,7 @@ function Cart({ items, onQuantityChange, onRemove, isLoggedIn }) {
               <span className="text-base text-zinc-600">Total</span>
               <strong className="text-3xl font-extrabold tabular-nums text-zinc-950">{hasUnpricedItems ? "Price unavailable" : formatCurrency(cartTotal)}</strong>
             </div>
-            <button className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition duration-300 ease-out-expo active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 group/btn bg-brand-600 text-white shadow-sm hover:bg-brand-700 hover:shadow-lg hover:shadow-brand-600/30 mt-6 w-full" type="button" onClick={handleOrderRequest}>
+            <button className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition duration-300 ease-out-expo active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 group/btn bg-brand-600 text-white shadow-sm hover:bg-brand-700 hover:shadow-lg hover:shadow-brand-600/30 mt-6 w-full" type="button" disabled={isOrdering} onClick={handleOrderRequest}>
               Request order <span className="inline-block transition-transform duration-300 ease-out-expo group-hover/btn:translate-x-1" aria-hidden="true">→</span>
             </button>
             <Link className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition duration-300 ease-out-expo active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 border border-zinc-300 bg-white text-zinc-900 hover:border-zinc-400 hover:bg-zinc-100 group/btn mt-3 w-full" to="/contact">Ask about your order <span className="inline-block transition-transform duration-300 ease-out-expo group-hover/btn:translate-x-1" aria-hidden="true">→</span></Link>

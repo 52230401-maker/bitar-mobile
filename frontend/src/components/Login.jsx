@@ -1,16 +1,25 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import api from "../utils/api";
 
 function Login({ onLogin }) {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const handleLogin = (event) => {
+  const handleLogin = async (event) => {
     event.preventDefault();
-    const email = event.currentTarget.elements.email.value.trim();
-    const name = email.split("@")[0].replace(/[._-]+/g, " ");
+    const form = event.currentTarget.elements;
 
-    onLogin({ name, email });
-    navigate(location.state?.from || "/home", { replace: true });
+    try {
+      const user = await api("/login", {
+        email: form.email.value.trim(),
+        password: form.password.value,
+      });
+      onLogin(user);
+      navigate(location.state?.from || "/home", { replace: true });
+    } catch (error) {
+      toast.error(error.message);
+    }
   };
 
   return (
