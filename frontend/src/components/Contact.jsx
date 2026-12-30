@@ -1,6 +1,9 @@
+import { useState } from "react";
 import { toast } from "react-toastify";
 
 function Contact() {
+  const [isSending, setIsSending] = useState(false);
+
   const handleSubmit = async (event) => {
     event.preventDefault();
    const form = event.currentTarget;
@@ -11,8 +14,9 @@ function Contact() {
     email : formData.get("email"),
     messages : formData.get("message"),
    };
+   setIsSending(true);
    try{
-    const response = await fetch("http://localhost:5000/addMessages", {
+    const response = await fetch("/api/addMessages", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
@@ -29,6 +33,8 @@ function Contact() {
   } catch (error) {
     console.error("Error submitting message:", error);
     toast.error("An error occurred while submitting the message.");
+  } finally {
+    setIsSending(false);
   }
 }
 
@@ -61,17 +67,17 @@ function Contact() {
         <h2 className="mb-6 text-xl sm:text-2xl font-bold text-zinc-950">Send a message</h2>
         <div className="mb-5">
           <label className="mb-1.5 block text-sm font-medium text-zinc-800" htmlFor="contact-name">Your name</label>
-          <input className="block w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 text-base text-zinc-900 placeholder:text-zinc-500 transition duration-200 ease-out-expo hover:border-zinc-400 focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15" id="contact-name" name="name" type="text" placeholder="e.g. Alex Morgan" required />
+          <input className="block w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 text-base text-zinc-900 placeholder:text-zinc-500 transition duration-200 ease-out-expo hover:border-zinc-400 focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15" id="contact-name" name="name" type="text" maxLength={100} placeholder="e.g. Alex Morgan" required />
         </div>
         <div className="mb-5">
           <label className="mb-1.5 block text-sm font-medium text-zinc-800" htmlFor="contact-email">Email address</label>
-          <input className="block w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 text-base text-zinc-900 placeholder:text-zinc-500 transition duration-200 ease-out-expo hover:border-zinc-400 focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15" id="contact-email" name="email" type="email" placeholder="you@example.com" required />
+          <input className="block w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 text-base text-zinc-900 placeholder:text-zinc-500 transition duration-200 ease-out-expo hover:border-zinc-400 focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15" id="contact-email" name="email" type="email" maxLength={100} placeholder="you@example.com" required />
         </div>
         <div className="mb-5">
           <label className="mb-1.5 block text-sm font-medium text-zinc-800" htmlFor="contact-message">How can we help?</label>
-          <textarea className="block w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 text-base text-zinc-900 placeholder:text-zinc-500 transition duration-200 ease-out-expo hover:border-zinc-400 focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15 min-h-36 resize-y" id="contact-message" name="message" rows="5" placeholder="Write your message here..." required />
+          <textarea className="block w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 text-base text-zinc-900 placeholder:text-zinc-500 transition duration-200 ease-out-expo hover:border-zinc-400 focus:border-brand-600 focus:outline-none focus:ring-4 focus:ring-brand-600/15 min-h-36 resize-y" id="contact-message" name="message" rows="5" maxLength={5000} placeholder="Write your message here..." required />
         </div>
-        <button className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition duration-200 ease-out-expo active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 bg-zinc-950 text-white hover:bg-zinc-800 w-full" type="submit">Send message <span className="inline-block transition-transform duration-200 ease-out-expo group-hover:translate-x-1" aria-hidden="true">→</span></button>
+        <button className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition duration-200 ease-out-expo active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 bg-zinc-950 text-white hover:bg-zinc-800 w-full" type="submit" disabled={isSending}>Send message <span className="inline-block transition-transform duration-200 ease-out-expo group-hover:translate-x-1" aria-hidden="true">→</span></button>
       </form>
     </section>
   );

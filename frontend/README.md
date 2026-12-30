@@ -1,10 +1,10 @@
 # Bitar Mobile
 
-A storefront for Bitar Mobile, a phone shop in Lebanon. You can browse phones, smartwatches, earbuds and accessories, add them to a cart, and send the shop a message.
+A storefront for Bitar Mobile, a phone shop in Lebanon. You can browse phones, smartwatches, earbuds and accessories, add them to a cart, place an order, and send the shop a message.
 
 ![Bitar Mobile home page](docs/screenshots/home.png)
 
-It is a front-end project. There is no server and no database behind it, so a few things are simulated. More on that under [What it doesn't do](#what-it-doesnt-do).
+It has a React front end, an Express API and a MySQL database. It is a university project, so some things are left out on purpose. More on that under [What it doesn't do](#what-it-doesnt-do).
 
 ## What's in it
 
@@ -12,7 +12,7 @@ It is a front-end project. There is no server and no database behind it, so a fe
 - Four product categories: smartphones, smartwatches, accessories and AirPods
 - A search box on each category page
 - A cart where you can change quantities, remove items and see the total in USD
-- Login and signup pages, plus a small account page
+- Login and signup pages, plus an account page that lists your orders
 - A contact page with the shop's phone numbers and a message form
 - A layout that works on phones. The sidebar turns into a top bar on small screens.
 
@@ -40,27 +40,40 @@ On a phone:
 - Tailwind CSS 4
 - React Router 7 for the pages
 - React Toastify for the small pop-up messages
+- Express 5 for the API
+- MySQL, through `mysql2`
 
 Everything is plain JavaScript. There is no TypeScript.
 
 ## Running it on your machine
 
-You need Node.js 20.19 or newer (22.12+ also works). That's what Vite 8 asks for. Check yours with `node -v`.
+You need MySQL or MariaDB (XAMPP works), and Node.js 20.19 or newer (22.12+ also works). That's what Vite 8 asks for. Check yours with `node -v`.
 
 ```bash
 git clone https://github.com/52230401-maker/bitar-mobile.git
 cd bitar-mobile
 ```
 
-Start the backend in one terminal:
+Create the database. `schema.sql` creates the tables. `update.sql` adjusts some columns and adds the sample products:
 
 ```bash
 cd backend
-npm install
-npm run dev
+mysql -u root -p < schema.sql
+mysql -u root -p < update.sql
 ```
 
-Configure the MySQL connection in `backend/db.js` and make sure the database has a `messages` table. Then, in another terminal, start the frontend:
+You can also import the two files with phpMyAdmin, in that order. If you already have the `bitar_store` tables, import only `update.sql`. Run it once.
+
+Start the backend. It runs on port 5001:
+
+```bash
+npm install
+DB_PASSWORD=yourpassword npm run dev
+```
+
+On Windows PowerShell, run `$env:DB_PASSWORD="yourpassword"` first, then `npm run dev`. If your MySQL user has no password, leave it out. `DB_HOST`, `DB_PORT` and `DB_USER` can be set the same way. The defaults are `localhost`, `3306` and `root`.
+
+Then, in another terminal, start the frontend from the project folder:
 
 ```bash
 cd frontend
@@ -68,9 +81,9 @@ npm install
 npm run dev
 ```
 
-Vite prints a local address when it starts, usually `http://localhost:5173`. Open it in the browser. The first page is the login screen. Type any email and any password to get in.
+Vite prints a local address when it starts, usually `http://localhost:5173`. Open it in the browser. The first page is the login screen. Create an account and you are logged in straight away.
 
-The other commands:
+The frontend commands:
 
 | Command | What it does |
 | --- | --- |
@@ -81,30 +94,58 @@ The other commands:
 
 If `npm run dev` fails on macOS or Linux with "Permission denied", the files in `node_modules/.bin` lost their execute permission. Run `chmod +x node_modules/.bin/*` and try again.
 
+## API
+
+| Route | What it does |
+| --- | --- |
+| `POST /signup` | Creates a user |
+| `POST /login` | Checks the email and password |
+| `GET /products` | Lists the products |
+| `POST /orders` | Saves an order and its items |
+| `GET /orders?userId=1` | Lists a user's orders with their items |
+| `POST /addMessages` | Saves a contact message |
+
+The frontend calls these through `/api`, which Vite forwards to port 5001.
+
+## Database
+
+- `user`: accounts, with hashed passwords
+- `products`: the catalogue. `quantity` is the stock and goes down with each order
+- `orders`: one row per order, linked to a user
+- `orders_items`: the products in each order, with the quantity and the price at that time
+- `contact_messages`: contact form messages
+
 ## How the project is laid out
 
 ```
-src/
-  main.jsx            entry point
-  App.jsx             routes, plus the cart and logged-in user state
-  index.css           Tailwind import, colors, fonts and animations
-  components/
-    Sidebar.jsx       navigation
-    Home.jsx
-    Login.jsx, Signup.jsx, MyAccount.jsx
-    products.jsx      the "All products" page
-    ProductCategory.jsx   shared layout for the four category pages
-    SmartPhones.jsx, SmartWatches.jsx, Accessories.jsx, Airpods.jsx
-    SearchBar.jsx, Counter.jsx
-    Cart.jsx
-    Contact.jsx
-  utils/
-    formatCurrency.js
-public/products/      product illustrations (SVG)
-docs/screenshots/     the images used in this README
+backend/
+  index.js            the API routes
+  db.js               MySQL connection
+  schema.sql          tables
+  update.sql          column changes and sample products
+frontend/
+  src/
+    main.jsx          entry point
+    App.jsx           routes, plus the products, cart and logged-in user state
+    index.css         Tailwind import, colors, fonts and animations
+    components/
+      Sidebar.jsx     navigation
+      Home.jsx
+      Login.jsx, Signup.jsx, MyAccount.jsx, MyOrders.jsx
+      products.jsx    the "All products" page
+      ProductCategory.jsx   shared layout for the product pages
+      SmartPhones.jsx, SmartWatches.jsx, Accessories.jsx, Airpods.jsx
+      SearchBar.jsx, Counter.jsx
+      Cart.jsx
+      Contact.jsx
+    utils/
+      api.js          calls the backend
+      formatCurrency.js
+  public/products/    product illustrations (SVG)
+  docs/screenshots/   the images used in this README
 ```
 
-Products are written directly in the component files. To add or change one, edit the array at the top of the matching category file, for example `src/components/SmartPhones.jsx`.
+To add or change a product, edit the `products` table in MySQL.
 
 ## Changing the look
 
@@ -120,13 +161,12 @@ Tailwind is connected through `.postcssrc.json`, so there is nothing about it in
 
 Current limitations:
 
-- Login accepts any email and password. It only remembers the name and email while the page is open.
-- Signup checks that the two passwords match, and that's all. No account is saved.
-- The cart and the logged-in user are lost when you refresh the page.
-- The contact form stores submissions through the backend in MySQL; it does not email them. "Request order" only shows a confirmation message.
+- There is no real authentication: no sessions and no tokens. The API trusts the `userId` it receives, so anyone could read another user's orders. Don't put it online with real customers.
+- The cart is lost when you refresh the page. The logged-in user is remembered in the browser.
+- There is no admin page. Products and order statuses are changed directly in MySQL.
+- There is no payment.
+- The contact form saves messages in MySQL; it does not email them.
 - Prices and products are sample data.
-
-To turn it into a real shop it would need a server for accounts, products and orders, plus a way to pay.
 
 ## Author
 

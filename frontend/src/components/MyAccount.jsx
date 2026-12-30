@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
+import MyOrders from "./MyOrders";
 
 function MyAccount({ user }) {
-  if (!user) {
+  if (!user?.id) {
     return (
       <section className="min-w-0">
         <div className="rounded-3xl border border-zinc-200 bg-white shadow-card animate-fade-up mx-auto max-w-xl p-6 sm:p-10">
@@ -46,6 +47,10 @@ function MyAccount({ user }) {
             <dd className="min-w-0 break-words font-medium text-zinc-950">{user.email || "Not provided"}</dd>
           </div>
           <div className="grid gap-2 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6 animate-fade-up [animation-delay:240ms]">
+            <dt className="text-sm text-zinc-600">Phone number</dt>
+            <dd className="min-w-0 break-words font-medium text-zinc-950">{user.phone || "Not provided"}</dd>
+          </div>
+          <div className="grid gap-2 py-5 sm:grid-cols-[10rem_1fr] sm:gap-6 animate-fade-up [animation-delay:240ms]">
             <dt className="text-sm text-zinc-600">Location</dt>
             <dd className="min-w-0 break-words font-medium text-zinc-950">{user.location || "Not provided"}</dd>
           </div>
@@ -53,6 +58,8 @@ function MyAccount({ user }) {
 
         <Link className="font-semibold text-brand-700 underline-offset-4 hover:underline group inline-flex min-h-11 items-center gap-2" to="/home"><span className="inline-block transition-transform duration-200 ease-out-expo group-hover:-translate-x-1" aria-hidden="true">←</span> Back to home</Link>
       </article>
+
+      <MyOrders userId={user.id} />
     </section>
   );
 }

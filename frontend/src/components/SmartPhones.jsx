@@ -1,7 +1,6 @@
 import ProductCategory from "./ProductCategory";
-import { products } from "../data/products";
 
-function Smartphones({ addToCart }) {
+function Smartphones({ products, addToCart }) {
   return (
     <ProductCategory
       title="Smartphones"
